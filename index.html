@@ -1370,6 +1370,17 @@
                 return (note.time - notes[i-1].time) * 1000; // Convert to ms
             });
 
+            // Calculate rolling average for time diffs (last 7 notes)
+            const intervalRollingAvg = timeDiffs.map((_, i) => {
+                const windowSize = 7;
+                // Only start showing average when we have enough data or just show what we have
+                // We use i as the end of the window (inclusive)
+                const start = Math.max(0, i - windowSize + 1);
+                const subset = timeDiffs.slice(start, i + 1).filter(v => v !== null);
+                if (subset.length === 0) return null;
+                return subset.reduce((a, b) => a + b, 0) / subset.length;
+            });
+
             if (velocityChart) velocityChart.destroy();
             if (offsetChart) offsetChart.destroy();
             if (intervalChart) intervalChart.destroy();
@@ -1508,13 +1519,25 @@
                 type: 'bar',
                 data: {
                     labels: labels,
-                    datasets: [{
-                        label: 'Time to Previous Note (ms)',
-                        data: timeDiffs,
-                        backgroundColor: 'rgba(168, 85, 247, 0.6)',
-                        borderColor: '#a855f7',
-                        borderWidth: 1
-                    }]
+                    datasets: [
+                        {
+                            label: 'Time to Previous Note (ms)',
+                            data: timeDiffs,
+                            backgroundColor: 'rgba(168, 85, 247, 0.6)',
+                            borderColor: '#a855f7',
+                            borderWidth: 1
+                        },
+                        {
+                            label: '7-Note Rolling Average (ms)',
+                            data: intervalRollingAvg,
+                            type: 'line',
+                            borderColor: '#38bdf8',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.3
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
@@ -1523,7 +1546,7 @@
                         y: { 
                             grid: { color: '#334155' }, 
                             ticks: { color: '#94a3b8' },
-                            beginAtZero: true
+                            beginAtZero: false
                         },
                         x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
                     },
@@ -1532,6 +1555,9 @@
                         tooltip: {
                             callbacks: {
                                 label: (context) => {
+                                    if (context.datasetIndex === 1) { // Rolling Avg
+                                        return `7-Note Rolling Avg: ${context.parsed.y.toFixed(1)}ms`;
+                                    }
                                     if (context.parsed.y === null) {
                                         return 'First note - no previous';
                                     }
