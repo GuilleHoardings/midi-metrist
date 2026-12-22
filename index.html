@@ -348,6 +348,213 @@
             border-bottom: none;
         }
 
+        .table-section {
+            background-color: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            margin-top: 2rem;
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem 0.3rem;
+            flex-wrap: wrap;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .table-toolbar .secondary-btn {
+            padding: 0.35rem 0.55rem;
+        }
+
+        .table-toolbar-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-right: auto;
+        }
+
+        .filter-field {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+        }
+
+        .filter-field .config-select {
+            padding: 0.35rem 0.45rem;
+            font-size: 0.78rem;
+        }
+
+        .filter-search {
+            width: 6.75rem;
+            padding: 0.35rem 0.5rem;
+            font-size: 0.78rem;
+            text-transform: none;
+        }
+
+        .table-count {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .secondary-btn {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent);
+            border-radius: 0.45rem;
+            padding: 0.4rem 0.7rem;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .secondary-btn:hover,
+        .secondary-btn:focus-visible {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .secondary-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .selected-note-panel {
+            min-height: 3.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem 1.25rem;
+            flex-wrap: wrap;
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid #334155;
+            background: rgba(56, 189, 248, 0.06);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .selected-note-panel strong {
+            color: var(--text-primary);
+        }
+
+        .selected-note-panel .selected-note-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .selected-note-panel .selected-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .selected-empty {
+            font-style: italic;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        #note-table {
+            margin-top: 0;
+            border-radius: 0;
+            background-color: transparent;
+            min-width: 780px;
+        }
+
+        #note-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        #note-table tbody tr:hover {
+            background-color: rgba(56, 189, 248, 0.07);
+        }
+
+        #note-table tbody tr:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        #note-table tbody tr.row-issue {
+            background-color: rgba(239, 68, 68, 0.08);
+        }
+
+        #note-table tbody tr.selected-row {
+            background-color: rgba(56, 189, 248, 0.16) !important;
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        .sort-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: none;
+            border: none;
+            padding: 0;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .sort-btn:hover,
+        .sort-btn:focus-visible {
+            color: var(--accent);
+            outline: none;
+        }
+
+        .sort-arrow {
+            font-size: 0.7rem;
+            opacity: 0.65;
+            min-width: 0.65rem;
+        }
+
+        .white-key.selected-key {
+            outline: 3px solid #f8fafc;
+            outline-offset: -3px;
+            z-index: 4;
+        }
+
+        .black-key.selected-key {
+            outline: 2px solid #f8fafc;
+            outline-offset: -2px;
+            z-index: 6;
+        }
+
+        .pattern-note {
+            cursor: pointer;
+        }
+
+        .pattern-note.selected-note {
+            outline: 2px solid #f8fafc;
+            outline-offset: 2px;
+            box-shadow: 0 0 12px rgba(248, 250, 252, 0.45);
+        }
+
+        .empty-table-message {
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            padding: 2rem !important;
+        }
+
         .loading-overlay {
             position: fixed;
             top: 0;
@@ -1194,22 +1401,82 @@
                 <div id="aggregate-stats-desc"></div>
             </div>
 
-            <table id="note-table">
-                <thead>
-                    <tr>
-                        <th>Note #</th>
-                        <th>Name</th>
-                        <th>Velocity</th>
-                        <th>Finger</th>
-                        <th>Target Time</th>
-                        <th>Actual Time</th>
-                        <th>Offset (ms)</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="note-table-body">
-                </tbody>
-            </table>
+            <div class="table-section">
+                <div class="table-toolbar">
+                    <div class="table-toolbar-title">Note Explorer</div>
+                    <label class="filter-field" for="table-search">
+                        <span class="config-label">Search</span>
+                        <input type="search" id="table-search" class="config-input filter-search"
+                            placeholder="e.g. C4" autocomplete="off">
+                    </label>
+                    <label class="filter-field" for="filter-status">
+                        <span class="config-label">Status</span>
+                        <select id="filter-status" class="config-select">
+                            <option value="all">All notes</option>
+                            <option value="issues">Any issue</option>
+                            <option value="timing">Timing issue</option>
+                            <option value="velocity">Velocity issue</option>
+                            <option value="crossing">Crossing</option>
+                            <option value="clean">Clean</option>
+                        </select>
+                    </label>
+                    <label class="filter-field" for="filter-direction">
+                        <span class="config-label">Direction</span>
+                        <select id="filter-direction" class="config-select">
+                            <option value="all">All</option>
+                            <option value="ascending">Ascending</option>
+                            <option value="descending">Descending</option>
+                            <option value="static">Static</option>
+                        </select>
+                    </label>
+                    <label class="filter-field" for="filter-finger">
+                        <span class="config-label">Finger</span>
+                        <select id="filter-finger" class="config-select">
+                            <option value="all">All</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="unassigned">Unassigned</option>
+                        </select>
+                    </label>
+                    <span class="table-count" id="table-count">0 notes</span>
+                    <button type="button" id="clear-filters" class="secondary-btn" title="Reset all table filters">Reset</button>
+                </div>
+
+                <div class="selected-note-panel" id="selected-note-panel" aria-live="polite">
+                    <span class="selected-empty">Select a note in the table, piano, timeline, or chart to
+                        inspect it.</span>
+                </div>
+
+                <div class="table-scroll">
+                    <table id="note-table">
+                        <thead>
+                            <tr>
+                                <th><button type="button" class="sort-btn" data-sort="index">Note # <span
+                                            class="sort-arrow">↑</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="name">Name <span
+                                            class="sort-arrow">↕</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="velocity">Velocity <span
+                                            class="sort-arrow">↕</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="finger">Finger (est.) <span
+                                            class="sort-arrow">↕</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="target">Target Time <span
+                                            class="sort-arrow">↕</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="actual">Actual Time <span
+                                            class="sort-arrow">↕</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="offset">Offset (ms) <span
+                                            class="sort-arrow">↕</span></button></th>
+                                <th><button type="button" class="sort-btn" data-sort="status">Status <span
+                                            class="sort-arrow">↕</span></button></th>
+                            </tr>
+                        </thead>
+                        <tbody id="note-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1226,6 +1493,9 @@
         let currentMidi = null;
         let selectedHand = 'RH';
         let selectedTrackIndex = null;
+        let currentNotes = [];
+        let selectedNoteIndex = null;
+        const tableState = { sortKey: 'index', sortDir: 'asc' };
 
         function setHand(hand, btn) {
             selectedHand = hand;
@@ -1285,6 +1555,7 @@
         function loadMidi(midi) {
             currentMidi = midi;
             selectedTrackIndex = null;
+            selectedNoteIndex = null;
             if (!populateTrackSelect(midi)) {
                 results.style.display = 'none';
                 alert("No notes found in the MIDI file.");
@@ -1337,6 +1608,7 @@
         document.getElementById('track-select').addEventListener('change', (e) => {
             if (e.target.value === '') return;
             selectedTrackIndex = Number(e.target.value);
+            selectedNoteIndex = null;
             rerunAnalysis();
         });
 
@@ -1345,6 +1617,63 @@
                 if (currentMidi) rerunAnalysis();
             });
         });
+
+        document.getElementById('table-search').addEventListener('input', renderNoteTable);
+        ['filter-status', 'filter-direction', 'filter-finger'].forEach(id => {
+            document.getElementById(id).addEventListener('change', renderNoteTable);
+        });
+        document.getElementById('clear-filters').addEventListener('click', resetTableFilters);
+
+        document.querySelectorAll('.sort-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const key = button.dataset.sort;
+                if (tableState.sortKey === key) {
+                    tableState.sortDir = tableState.sortDir === 'asc' ? 'desc' : 'asc';
+                } else {
+                    tableState.sortKey = key;
+                    tableState.sortDir = 'asc';
+                }
+                updateSortIndicators();
+                renderNoteTable();
+            });
+        });
+
+        document.getElementById('note-table-body').addEventListener('click', (e) => {
+            const row = e.target.closest('tr[data-note-index]');
+            if (row) selectNote(Number(row.dataset.noteIndex), 'table');
+        });
+        document.getElementById('note-table-body').addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const row = e.target.closest('tr[data-note-index]');
+            if (!row) return;
+            e.preventDefault();
+            selectNote(Number(row.dataset.noteIndex), 'table');
+        });
+
+        ['piano-ascending', 'piano-descending'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                const key = e.target.closest('.white-key, .black-key');
+                if (!key || !key.dataset.noteIndices) return;
+                const noteIndices = key.dataset.noteIndices.split(',').map(Number).filter(Number.isFinite);
+                if (noteIndices.length === 0) return;
+                const currentPos = noteIndices.indexOf(selectedNoteIndex);
+                const nextIndex = currentPos >= 0
+                    ? noteIndices[(currentPos + 1) % noteIndices.length]
+                    : noteIndices[0];
+                selectNote(nextIndex, 'piano');
+            });
+        });
+
+        ['pattern-flow-ascending', 'pattern-flow-descending'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                const noteEl = e.target.closest('.pattern-note');
+                if (noteEl && noteEl.dataset.noteIndex) {
+                    selectNote(Number(noteEl.dataset.noteIndex), 'timeline');
+                }
+            });
+        });
+
+        updateSortIndicators();
 
         fileInput.addEventListener('change', async (e) => {
             await processFile(e.target.files[0]);
@@ -1418,12 +1747,17 @@
 
             // Perform Scale Analysis
             const analyzedNotes = analyzeScaleAndFingering(notes, settings);
+            currentNotes = analyzedNotes;
+            if (selectedNoteIndex !== null && !currentNotes.some(note => note.index === selectedNoteIndex)) {
+                selectedNoteIndex = null;
+            }
 
             updateStats(analyzedNotes, settings);
             updateCharts(analyzedNotes, settings);
             updateTable(analyzedNotes);
             updatePianoVisualization(analyzedNotes);
             generateInsights(analyzedNotes, settings);
+            syncSelectionUI();
         }
 
         function mean(values) {
@@ -1652,6 +1986,49 @@
                 `Percentage of notes within ±${timingTolerance}ms of the grid. Velocity outliers (more than ±${velocityTolerance} from surrounding notes) are evaluated separately.`;
         }
 
+        const selectionMarkerPlugin = {
+            id: 'selectionMarker',
+            afterDatasetsDraw(chart) {
+                const dataIndex = chart.$selectedDataIndex;
+                if (dataIndex === null || dataIndex === undefined || dataIndex < 0) return;
+                const meta = chart.getDatasetMeta(0);
+                const element = meta && meta.data && meta.data[dataIndex];
+                if (!element) return;
+                const { top, bottom } = chart.chartArea;
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(element.x, top);
+                ctx.lineTo(element.x, bottom);
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
+        function handleChartClick(elements) {
+            if (!elements || elements.length === 0) return;
+            const note = currentNotes[elements[0].index];
+            if (note) selectNote(note.index, 'chart');
+        }
+
+        function handleChartHover(event, elements) {
+            if (event.native && event.native.target) {
+                event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+            }
+        }
+
+        function updateChartSelectionMarkers() {
+            const dataIndex = selectedNoteIndex === null ? null : selectedNoteIndex - 1;
+            [velocityChart, offsetChart, intervalChart].forEach(chart => {
+                if (!chart) return;
+                chart.$selectedDataIndex = dataIndex;
+                chart.draw();
+            });
+        }
+
         function updateCharts(notes, settings) {
             const labels = notes.map(n => n.index);
             const velocities = notes.map(n => n.velocity);
@@ -1692,6 +2069,7 @@
             const ctxVel = document.getElementById('velocityChart').getContext('2d');
             velocityChart = new Chart(ctxVel, {
                 type: 'line',
+                plugins: [selectionMarkerPlugin],
                 data: {
                     labels: labels,
                     datasets: [{
@@ -1708,6 +2086,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    onClick: (event, elements) => handleChartClick(elements),
+                    onHover: handleChartHover,
                     scales: {
                         y: { min: 0, max: 127, grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
                         x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
@@ -1735,6 +2116,7 @@
             const ctxOff = document.getElementById('offsetChart').getContext('2d');
             offsetChart = new Chart(ctxOff, {
                 type: 'bar',
+                plugins: [selectionMarkerPlugin],
                 data: {
                     labels: labels,
                     datasets: [{
@@ -1758,6 +2140,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    onClick: (event, elements) => handleChartClick(elements),
+                    onHover: handleChartHover,
                     scales: {
                         y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
                         x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
@@ -1822,6 +2207,7 @@
             const ctxInt = document.getElementById('intervalChart').getContext('2d');
             intervalChart = new Chart(ctxInt, {
                 type: 'bar',
+                plugins: [selectionMarkerPlugin],
                 data: {
                     labels: labels,
                     datasets: [
@@ -1847,6 +2233,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    onClick: (event, elements) => handleChartClick(elements),
+                    onHover: handleChartHover,
                     scales: {
                         y: { 
                             grid: { color: '#334155' }, 
@@ -1887,6 +2276,8 @@
             // Finger-Note Analysis for Descending
             const descendingNotes = notes.filter(n => n.direction === 'descending');
             fingerNoteChartDesc = renderFingerNoteSection('fingerNoteChartDesc', 'aggregate-stats-desc', descendingNotes, settings);
+
+            updateChartSelectionMarkers();
         }
 
         function renderFingerNoteSection(canvasId, tableContainerId, sectionNotes, settings) {
@@ -2046,32 +2437,222 @@
         }
 
         function updateTable(notes) {
+            currentNotes = notes;
+            renderNoteTable();
+        }
+
+        function noteDirection(note) {
+            return note.direction || 'static';
+        }
+
+        function noteMatchesStatus(note, statusFilter) {
+            switch (statusFilter) {
+                case 'issues': return note.timingDeviation || note.velocityDeviation;
+                case 'timing': return note.timingDeviation;
+                case 'velocity': return note.velocityDeviation;
+                case 'crossing': return note.isCrossing;
+                case 'clean': return !note.timingDeviation && !note.velocityDeviation;
+                default: return true;
+            }
+        }
+
+        function compareNotesForSort(a, b, key, direction) {
+            let left;
+            let right;
+            switch (key) {
+                case 'name': left = a.midi; right = b.midi; break;
+                case 'velocity': left = a.velocity; right = b.velocity; break;
+                case 'finger': left = a.fingering ?? 99; right = b.fingering ?? 99; break;
+                case 'target': left = a.targetTime; right = b.targetTime; break;
+                case 'actual': left = a.time; right = b.time; break;
+                case 'offset': left = a.offsetMs; right = b.offsetMs; break;
+                case 'status':
+                    left = (a.timingDeviation ? 2 : 0) + (a.velocityDeviation ? 2 : 0);
+                    right = (b.timingDeviation ? 2 : 0) + (b.velocityDeviation ? 2 : 0);
+                    break;
+                default:
+                    left = a.index;
+                    right = b.index;
+            }
+            if (left === right) return a.index - b.index;
+            const comparison = left < right ? -1 : 1;
+            return direction === 'asc' ? comparison : -comparison;
+        }
+
+        function buildNoteRow(n) {
+            const tr = document.createElement('tr');
+            tr.dataset.noteIndex = String(n.index);
+            tr.tabIndex = 0;
+            if (n.isDeviation) tr.classList.add('row-issue');
+            if (selectedNoteIndex === n.index) tr.classList.add('selected-row');
+
+            const statusFlags = [];
+            if (n.timingDeviation) statusFlags.push('<span class="status-flag timing">Timing</span>');
+            if (n.velocityDeviation) statusFlags.push('<span class="status-flag velocity">Velocity</span>');
+            const statusHtml = statusFlags.length > 0 ? statusFlags.join('') : '<span class="status-ok">OK</span>';
+            const crossingText = n.isCrossing ? '<small style="color:#f59e0b;">(Crossing)</small>' : '';
+            const velocityTitle = `Local median: ${n.velocityBaseline.toFixed(0)} (${n.velocityDelta >= 0 ? '+' : ''}${n.velocityDelta.toFixed(0)})`;
+
+            tr.innerHTML = `
+                <td>${n.index}</td>
+                <td>${n.name}</td>
+                <td style="font-weight: bold; color: ${n.velocityDeviation ? '#f87171' : 'inherit'};" title="${velocityTitle}">${n.velocity}</td>
+                <td>${n.fingering || '-'} ${crossingText}</td>
+                <td title="${n.targetTicks.toFixed(0)} ticks">${n.targetTime.toFixed(3)} s</td>
+                <td title="${n.actualTicks.toFixed(0)} ticks">${n.time.toFixed(3)} s</td>
+                <td style="color: ${n.timingDeviation ? '#f87171' : '#4ade80'};">${n.offsetMs >= 0 ? '+' : ''}${n.offsetMs.toFixed(1)}</td>
+                <td>${statusHtml}</td>
+            `;
+            return tr;
+        }
+
+        function renderNoteTable() {
             const tbody = document.getElementById('note-table-body');
+            const search = document.getElementById('table-search').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const directionFilter = document.getElementById('filter-direction').value;
+            const fingerFilter = document.getElementById('filter-finger').value;
+            const clearButton = document.getElementById('clear-filters');
+
+            const filteredNotes = currentNotes.filter(note => {
+                if (search && !note.name.toLowerCase().includes(search)) return false;
+                if (!noteMatchesStatus(note, statusFilter)) return false;
+                if (directionFilter !== 'all' && noteDirection(note) !== directionFilter) return false;
+                if (fingerFilter === 'unassigned' && note.fingering) return false;
+                if (fingerFilter !== 'all' && fingerFilter !== 'unassigned' && String(note.fingering) !== fingerFilter) return false;
+                return true;
+            }).sort((a, b) => compareNotesForSort(a, b, tableState.sortKey, tableState.sortDir));
+
             tbody.innerHTML = '';
-
-            notes.forEach(n => {
+            if (filteredNotes.length === 0) {
                 const tr = document.createElement('tr');
-                if (n.isDeviation) tr.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
-
-                const statusFlags = [];
-                if (n.timingDeviation) statusFlags.push('<span class="status-flag timing">Timing</span>');
-                if (n.velocityDeviation) statusFlags.push('<span class="status-flag velocity">Velocity</span>');
-                const statusHtml = statusFlags.length > 0 ? statusFlags.join('') : '<span class="status-ok">OK</span>';
-                const crossingText = n.isCrossing ? '<small style="color:#f59e0b;">(Crossing)</small>' : '';
-                const velocityTitle = `Local median: ${n.velocityBaseline.toFixed(0)} (${n.velocityDelta >= 0 ? '+' : ''}${n.velocityDelta.toFixed(0)})`;
-
-                tr.innerHTML = `
-                    <td>${n.index}</td>
-                    <td>${n.name}</td>
-                    <td style="font-weight: bold; color: ${n.velocityDeviation ? '#f87171' : 'inherit'};" title="${velocityTitle}">${n.velocity}</td>
-                    <td>${n.fingering || '-'} ${crossingText}</td>
-                    <td title="${n.targetTicks.toFixed(0)} ticks">${n.targetTime.toFixed(3)} s</td>
-                    <td title="${n.actualTicks.toFixed(0)} ticks">${n.time.toFixed(3)} s</td>
-                    <td style="color: ${n.timingDeviation ? '#f87171' : '#4ade80'};">${n.offsetMs >= 0 ? '+' : ''}${n.offsetMs.toFixed(1)}</td>
-                    <td>${statusHtml}</td>
-                `;
+                const td = document.createElement('td');
+                td.colSpan = 8;
+                td.className = 'empty-table-message';
+                td.textContent = currentNotes.length === 0
+                    ? 'No notes available.'
+                    : 'No notes match the current filters.';
+                tr.appendChild(td);
                 tbody.appendChild(tr);
+            } else {
+                const fragment = document.createDocumentFragment();
+                filteredNotes.forEach(note => fragment.appendChild(buildNoteRow(note)));
+                tbody.appendChild(fragment);
+            }
+
+            document.getElementById('table-count').textContent =
+                `${filteredNotes.length} of ${currentNotes.length} notes`;
+            const hasFilters = Boolean(search)
+                || statusFilter !== 'all'
+                || directionFilter !== 'all'
+                || fingerFilter !== 'all';
+            clearButton.disabled = !hasFilters;
+        }
+
+        function updateSortIndicators() {
+            document.querySelectorAll('.sort-btn').forEach(button => {
+                const isActive = button.dataset.sort === tableState.sortKey;
+                const arrow = button.querySelector('.sort-arrow');
+                if (arrow) {
+                    arrow.textContent = isActive
+                        ? (tableState.sortDir === 'asc' ? '↑' : '↓')
+                        : '↕';
+                }
+                const th = button.closest('th');
+                if (th) {
+                    th.setAttribute('aria-sort', isActive
+                        ? (tableState.sortDir === 'asc' ? 'ascending' : 'descending')
+                        : 'none');
+                }
             });
+        }
+
+        function resetTableFilters() {
+            document.getElementById('table-search').value = '';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-direction').value = 'all';
+            document.getElementById('filter-finger').value = 'all';
+            renderNoteTable();
+        }
+
+        function selectNote(noteIndex, source = 'table') {
+            if (!currentNotes.some(note => note.index === noteIndex)) return;
+            selectedNoteIndex = noteIndex;
+            syncSelectionUI({ scrollToTable: source === 'chart' });
+        }
+
+        function clearSelectedNote() {
+            selectedNoteIndex = null;
+            syncSelectionUI();
+        }
+
+        function updateSelectedNotePanel(note) {
+            const panel = document.getElementById('selected-note-panel');
+            if (!panel) return;
+
+            if (!note) {
+                panel.innerHTML = '<span class="selected-empty">Select a note in the table, piano, timeline, or chart to inspect it.</span>';
+                return;
+            }
+
+            const statusFlags = [];
+            if (note.timingDeviation) statusFlags.push('<span class="status-flag timing">Timing</span>');
+            if (note.velocityDeviation) statusFlags.push('<span class="status-flag velocity">Velocity</span>');
+            const statusHtml = statusFlags.length > 0 ? statusFlags.join('') : '<span class="status-ok">OK</span>';
+            const direction = note.direction
+                ? note.direction.charAt(0).toUpperCase() + note.direction.slice(1)
+                : 'Static';
+            const offsetColor = note.timingDeviation ? '#f87171' : '#4ade80';
+            const velocityColor = note.velocityDeviation ? '#f87171' : '#e2e8f0';
+            const offsetSign = note.offsetMs >= 0 ? '+' : '';
+            const deltaSign = note.velocityDelta >= 0 ? '+' : '';
+            const fingerText = note.fingering
+                ? `${note.fingering}${note.isCrossing ? ' (Crossing)' : ''}`
+                : (note.isCrossing ? 'Crossing' : '—');
+
+            panel.innerHTML = `
+                <span class="selected-note-title">Note #${note.index} · ${note.name} ${statusHtml}</span>
+                <span class="selected-meta">
+                    <span><strong>Direction:</strong> ${direction}</span>
+                    <span><strong>Finger (est.):</strong> ${fingerText}</span>
+                    <span><strong>Offset:</strong> <span style="color:${offsetColor};">${offsetSign}${note.offsetMs.toFixed(1)} ms</span></span>
+                    <span><strong>Target / Actual:</strong> ${note.targetTime.toFixed(3)}s / ${note.time.toFixed(3)}s</span>
+                    <span><strong>Velocity:</strong> <span style="color:${velocityColor};">${note.velocity}</span> (local median ${note.velocityBaseline.toFixed(0)}, ${deltaSign}${note.velocityDelta.toFixed(0)})</span>
+                </span>
+                <button type="button" class="secondary-btn" onclick="clearSelectedNote()">Clear</button>
+            `;
+        }
+
+        function syncSelectionUI({ scrollToTable = false } = {}) {
+            const selectedNote = selectedNoteIndex === null
+                ? null
+                : currentNotes.find(note => note.index === selectedNoteIndex) || null;
+            if (!selectedNote) selectedNoteIndex = null;
+
+            document.querySelectorAll('#note-table-body tr[data-note-index]').forEach(row => {
+                row.classList.toggle('selected-row',
+                    selectedNote !== null && Number(row.dataset.noteIndex) === selectedNote.index);
+            });
+
+            document.querySelectorAll('.pattern-note[data-note-index]').forEach(el => {
+                el.classList.toggle('selected-note',
+                    selectedNote !== null && Number(el.dataset.noteIndex) === selectedNote.index);
+            });
+
+            document.querySelectorAll('.piano .white-key, .piano .black-key').forEach(key => {
+                if (!key.dataset.noteIndices) return;
+                const indices = key.dataset.noteIndices.split(',').map(Number);
+                key.classList.toggle('selected-key',
+                    selectedNote !== null && indices.includes(selectedNote.index));
+            });
+
+            updateChartSelectionMarkers();
+            updateSelectedNotePanel(selectedNote);
+
+            if (selectedNote && scrollToTable) {
+                const panel = document.getElementById('selected-note-panel');
+                if (panel) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
         }
 
         function generateInsights(notes, settings) {
@@ -2238,6 +2819,7 @@
                 if (noteMap[midi]) {
                     const noteData = noteMap[midi];
                     const lastPlayed = noteData[noteData.length - 1];
+                    key.dataset.noteIndices = noteData.map(note => note.index).join(',');
 
                     key.classList.add('played');
                     if (lastPlayed.isDeviation) {
@@ -2310,6 +2892,7 @@
                         if (noteMap[midi]) {
                             const noteData = noteMap[midi];
                             const lastPlayed = noteData[noteData.length - 1];
+                            key.dataset.noteIndices = noteData.map(note => note.index).join(',');
 
                             key.classList.add('played');
                             if (lastPlayed.isDeviation) {
@@ -2384,6 +2967,7 @@
                 // Create note element
                 const noteEl = document.createElement('div');
                 noteEl.className = 'pattern-note';
+                noteEl.dataset.noteIndex = String(note.index);
 
                 if (note.isDeviation) {
                     noteEl.classList.add('deviation');

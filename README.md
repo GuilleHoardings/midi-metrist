@@ -38,6 +38,12 @@ You can use the tool directly in your browser without any installation:
 - **Directional Split**: Separate charts for ascending and descending movements to catch directional bias.
 - **Micro-Timing**: Signed average offset with standard deviation and sample count, so consistent bias and variability are not hidden by separate early/late averages.
 
+### 5. Interactive Note Explorer
+- **Linked Selection**: Select any note in the table, piano keyboard, pattern timeline, or velocity/offset/interval charts to highlight it everywhere and show its full details.
+- **Filtering**: Filter notes by name, status (timing issue, velocity outlier, crossing, clean), direction, or estimated finger.
+- **Sorting**: Sort the table by note, name, velocity, finger, target/actual time, offset, or status.
+- **Selected Note Details**: Inspect direction, estimated fingering, signed offset, target vs. actual time, and velocity compared with the local median.
+
 ## 🛠️ Technical Stack
 
 - **Core**: Vanilla JavaScript (HTML5/CSS3)
