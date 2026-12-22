@@ -127,7 +127,7 @@
 
         .dashboard {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 0.75rem;
             margin-bottom: 2rem;
         }
@@ -288,6 +288,38 @@
             color: #f87171;
         }
 
+        .tag-muted {
+            background-color: rgba(148, 163, 184, 0.15);
+            color: #cbd5e1;
+        }
+
+        .status-flag {
+            display: inline-block;
+            padding: 0.1rem 0.45rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+            margin: 0.1rem 0.15rem 0.1rem 0;
+        }
+
+        .status-flag.timing {
+            background-color: rgba(251, 191, 36, 0.18);
+            color: #fbbf24;
+        }
+
+        .status-flag.velocity {
+            background-color: rgba(168, 85, 247, 0.2);
+            color: #c084fc;
+        }
+
+        .status-ok {
+            color: #4ade80;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -335,9 +367,94 @@
             border-radius: 1rem;
             margin-bottom: 2rem;
             display: flex;
-            align-items: center;
-            gap: 1.5rem;
+            flex-direction: column;
+            gap: 1rem;
             border: 1px solid #334155;
+        }
+
+        .config-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .settings-row {
+            border-top: 1px solid #334155;
+            padding-top: 1rem;
+        }
+
+        .config-field {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .config-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .track-field {
+            flex: 1 1 340px;
+            min-width: 0;
+        }
+
+        .config-select,
+        .config-input {
+            background: #0f172a;
+            color: var(--text-primary);
+            border: 1px solid #334155;
+            border-radius: 0.45rem;
+            padding: 0.5rem 0.65rem;
+            font: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .config-select {
+            min-width: 0;
+            max-width: 100%;
+            cursor: pointer;
+        }
+
+        .track-field .config-select {
+            flex: 1;
+        }
+
+        .config-input {
+            width: 4.75rem;
+        }
+
+        .config-select:focus,
+        .config-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        .config-select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .checkbox-field {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-field input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            accent-color: var(--accent);
+            cursor: pointer;
         }
 
         .toggle-group {
@@ -367,6 +484,15 @@
             to {
                 transform: rotate(360deg);
             }
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(248, 250, 252, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
         }
 
         /* Piano Visualization Styles */
@@ -873,10 +999,49 @@
         </div>
 
         <div class="config-panel">
-            <span style="font-weight: 600; color: var(--text-secondary);">Select Hand:</span>
-            <div class="toggle-group">
-                <button class="toggle-btn" onclick="setHand('LH', this)">Left Hand</button>
-                <button class="toggle-btn active" onclick="setHand('RH', this)">Right Hand</button>
+            <div class="config-row">
+                <label class="config-field track-field" for="track-select">
+                    <span class="config-label">MIDI Track</span>
+                    <select id="track-select" class="config-select" disabled>
+                        <option value="">Upload a MIDI file first</option>
+                    </select>
+                </label>
+                <div class="config-field"
+                    title="Fingerings are estimated for the selected hand from a C-major scale pattern.">
+                    <span class="config-label">Fingering (est.)</span>
+                    <div class="toggle-group">
+                        <button type="button" class="toggle-btn" onclick="setHand('LH', this)">Left Hand</button>
+                        <button type="button" class="toggle-btn active" onclick="setHand('RH', this)">Right Hand</button>
+                    </div>
+                </div>
+            </div>
+            <div class="config-row settings-row">
+                <label class="config-field" for="grid-select">
+                    <span class="config-label">Grid</span>
+                    <select id="grid-select" class="config-select">
+                        <option value="1" selected>Quarter note (1 beat)</option>
+                        <option value="0.5">Eighth note (1/2 beat)</option>
+                        <option value="0.25">Sixteenth note (1/4 beat)</option>
+                        <option value="0.3333333333">Eighth-note triplet (1/3 beat)</option>
+                    </select>
+                </label>
+                <label class="config-field checkbox-field" for="align-first-note"
+                    title="Uses the first note as beat 1 instead of the MIDI file's tick 0. Useful when the performance starts after a count-in.">
+                    <input type="checkbox" id="align-first-note">
+                    <span>Align grid to first note</span>
+                </label>
+                <label class="config-field" for="timing-tolerance">
+                    <span class="config-label">Timing tol.</span>
+                    <input type="number" id="timing-tolerance" class="config-input" value="30" min="1"
+                        max="500" step="5">
+                    <span>ms</span>
+                </label>
+                <label class="config-field" for="velocity-tolerance">
+                    <span class="config-label">Velocity tol.</span>
+                    <input type="number" id="velocity-tolerance" class="config-input" value="25" min="1"
+                        max="127" step="1">
+                    <span>±</span>
+                </label>
             </div>
         </div>
 
@@ -886,30 +1051,40 @@
                     <div class="stat-value" id="note-count">-</div>
                     <div class="stat-label">Notes</div>
                 </div>
-                <div class="stat-card"
+                <div class="stat-card" id="avg-offset-card"
                     data-tooltip="Average absolute timing error. Measures overall precision regardless of being early or late.">
                     <div class="stat-value" id="avg-offset">-</div>
-                    <div class="stat-label">Avg Offset</div>
+                    <div class="stat-label">Avg |Offset|</div>
                 </div>
-                <div class="stat-card"
-                    data-tooltip="Percentage of notes played significantly behind the beat (>30ms late).">
-                    <div class="stat-value" id="late-pct" style="color: #22c55e;">-</div>
+                <div class="stat-card" id="timing-bias-card"
+                    data-tooltip="Average signed timing error. Positive values mean you tend to play late; negative values mean early. A steady bias is different from inconsistent timing.">
+                    <div class="stat-value" id="timing-bias">-</div>
+                    <div class="stat-label">Timing Bias</div>
+                </div>
+                <div class="stat-card" id="timing-sd-card"
+                    data-tooltip="Standard deviation of note offsets. Lower values mean more consistent timing around your average, even if that average is shifted.">
+                    <div class="stat-value" id="timing-sd">-</div>
+                    <div class="stat-label">Timing SD</div>
+                </div>
+                <div class="stat-card" id="late-card"
+                    data-tooltip="Percentage of notes played behind the beat beyond the timing tolerance.">
+                    <div class="stat-value" id="late-pct" style="color: #fbbf24;">-</div>
                     <div class="stat-label">Late</div>
                 </div>
-                <div class="stat-card"
-                    data-tooltip="Percentage of notes played significantly ahead of the beat (>30ms early).">
+                <div class="stat-card" id="early-card"
+                    data-tooltip="Percentage of notes played ahead of the beat beyond the timing tolerance.">
                     <div class="stat-value" id="early-pct" style="color: #38bdf8;">-</div>
                     <div class="stat-label">Early</div>
                 </div>
-                <div class="stat-card"
+                <div class="stat-card" id="vel-spread-card"
                     data-tooltip="The range between your loudest and softest notes. Lower values indicate a more even and controlled touch.">
                     <div class="stat-value" id="vel-spread">-</div>
                     <div class="stat-label">Vel Spread</div>
                 </div>
-                <div class="stat-card"
-                    data-tooltip="Overall percentage of notes played with professional-grade timing and velocity consistency.">
-                    <div class="stat-value" id="accuracy">-</div>
-                    <div class="stat-label">Accuracy</div>
+                <div class="stat-card" id="timing-ok-card"
+                    data-tooltip="Percentage of notes within the timing tolerance. Velocity outliers are evaluated separately.">
+                    <div class="stat-value" id="timing-ok">-</div>
+                    <div class="stat-label">Timing OK</div>
                 </div>
             </div>
 
@@ -1026,7 +1201,7 @@
                         <th>Name</th>
                         <th>Velocity</th>
                         <th>Finger</th>
-                        <th>Target (Grid)</th>
+                        <th>Target Time</th>
                         <th>Actual Time</th>
                         <th>Offset (ms)</th>
                         <th>Status</th>
@@ -1050,12 +1225,79 @@
         let fingerNoteChartDesc = null;
         let currentMidi = null;
         let selectedHand = 'RH';
+        let selectedTrackIndex = null;
 
         function setHand(hand, btn) {
             selectedHand = hand;
             document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            if (currentMidi) analyzeMidi(currentMidi);
+            if (currentMidi) rerunAnalysis();
+        }
+
+        function clampNumber(value, min, max, fallback) {
+            if (!Number.isFinite(value)) return fallback;
+            return Math.min(max, Math.max(min, value));
+        }
+
+        function getAnalysisSettings() {
+            const gridBeats = parseFloat(document.getElementById('grid-select').value) || 1;
+            const alignToFirstNote = document.getElementById('align-first-note').checked;
+            const timingInput = document.getElementById('timing-tolerance');
+            const velocityInput = document.getElementById('velocity-tolerance');
+            const timingToleranceMs = clampNumber(parseFloat(timingInput.value), 1, 500, 30);
+            const velocityTolerance = clampNumber(parseFloat(velocityInput.value), 1, 127, 25);
+            timingInput.value = timingToleranceMs;
+            velocityInput.value = velocityTolerance;
+            return { gridBeats, alignToFirstNote, timingToleranceMs, velocityTolerance };
+        }
+
+        function populateTrackSelect(midi) {
+            const select = document.getElementById('track-select');
+            const trackEntries = midi.tracks
+                .map((track, index) => ({ track, index }))
+                .filter(entry => entry.track.notes.length > 0);
+
+            select.innerHTML = '';
+            if (trackEntries.length === 0) {
+                select.disabled = true;
+                selectedTrackIndex = null;
+                return false;
+            }
+
+            trackEntries.forEach(({ track, index }) => {
+                const sortedNotes = [...track.notes].sort((a, b) => a.midi - b.midi);
+                const range = `${sortedNotes[0].name}–${sortedNotes[sortedNotes.length - 1].name}`;
+                const trackName = track.name && track.name.trim() ? track.name.trim() : `Track ${index + 1}`;
+                const option = document.createElement('option');
+                option.value = String(index);
+                option.textContent = `${trackName} — ${track.notes.length} notes (${range})`;
+                select.appendChild(option);
+            });
+
+            if (!trackEntries.some(entry => entry.index === selectedTrackIndex)) {
+                selectedTrackIndex = trackEntries[0].index;
+            }
+            select.disabled = false;
+            select.value = String(selectedTrackIndex);
+            return true;
+        }
+
+        function loadMidi(midi) {
+            currentMidi = midi;
+            selectedTrackIndex = null;
+            if (!populateTrackSelect(midi)) {
+                results.style.display = 'none';
+                alert("No notes found in the MIDI file.");
+                return false;
+            }
+            rerunAnalysis();
+            return true;
+        }
+
+        function rerunAnalysis() {
+            if (!currentMidi || selectedTrackIndex === null) return;
+            analyzeMidi(currentMidi);
+            results.style.display = 'block';
         }
 
         async function loadExample() {
@@ -1064,12 +1306,10 @@
                 const response = await fetch('example.mid');
                 if (!response.ok) throw new Error('Failed to fetch example');
                 const arrayBuffer = await response.arrayBuffer();
-                currentMidi = new Midi(arrayBuffer);
-                analyzeMidi(currentMidi);
-                results.style.display = 'block';
-
-                // Scroll to results
-                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                if (loadMidi(new Midi(arrayBuffer))) {
+                    // Scroll to results
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                }
             } catch (err) {
                 console.error(err);
                 alert("Error loading example file. You can download it from the repo and upload it manually.");
@@ -1085,9 +1325,7 @@
 
             try {
                 const arrayBuffer = await file.arrayBuffer();
-                currentMidi = new Midi(arrayBuffer);
-                analyzeMidi(currentMidi);
-                results.style.display = 'block';
+                loadMidi(new Midi(arrayBuffer));
             } catch (err) {
                 console.error(err);
                 alert("Error parsing MIDI file. Make sure it's a valid .mid file.");
@@ -1095,6 +1333,18 @@
                 loading.style.display = 'none';
             }
         }
+
+        document.getElementById('track-select').addEventListener('change', (e) => {
+            if (e.target.value === '') return;
+            selectedTrackIndex = Number(e.target.value);
+            rerunAnalysis();
+        });
+
+        ['grid-select', 'align-first-note', 'timing-tolerance', 'velocity-tolerance'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                if (currentMidi) rerunAnalysis();
+            });
+        });
 
         fileInput.addEventListener('change', async (e) => {
             await processFile(e.target.files[0]);
@@ -1136,49 +1386,61 @@
         }, false);
 
         function analyzeMidi(midi) {
-            const notes = [];
+            const track = midi.tracks[selectedTrackIndex];
+            if (!track || track.notes.length === 0) return;
+
+            const settings = getAnalysisSettings();
             const ppq = midi.header.ppq;
+            const gridTicks = ppq * settings.gridBeats;
+            const firstNoteTicks = Math.min(...track.notes.map(note => note.ticks));
+            // Grid alignment: either the MIDI file's tick 0 or the first played note.
+            const anchorTicks = settings.alignToFirstNote ? firstNoteTicks : 0;
 
-            const track = midi.tracks.find(t => t.notes.length > 0) || midi.tracks[0];
+            const notes = track.notes.map((note, index) => {
+                const gridStep = Math.round((note.ticks - anchorTicks) / gridTicks);
+                const targetTicks = anchorTicks + gridStep * gridTicks;
+                // Use the header's tempo map so offsets stay correct when tempo changes.
+                const targetTime = midi.header.ticksToSeconds(targetTicks);
+                const offsetMs = (note.time - targetTime) * 1000;
 
-            if (!track || track.notes.length === 0) {
-                alert("No notes found in the MIDI file.");
-                return;
-            }
-
-            const bpm = midi.header.tempos.length > 0 ? midi.header.tempos[0].bpm : 120;
-            const msPerTick = (60 * 1000) / (bpm * ppq);
-
-            track.notes.forEach((note, index) => {
-                const gridTick = Math.round(note.ticks / ppq) * ppq;
-                const offsetTicks = note.ticks - gridTick;
-                const offsetMs = offsetTicks * msPerTick;
-
-                notes.push({
+                return {
                     index: index + 1,
                     name: note.name,
                     midi: note.midi,
                     velocity: Math.round(note.velocity * 127),
-                    targetTicks: gridTick,
+                    targetTicks: targetTicks,
                     actualTicks: note.ticks,
+                    targetTime: targetTime,
                     offsetMs: offsetMs,
                     time: note.time
-                });
+                };
             });
 
             // Perform Scale Analysis
-            const analyzedNotes = analyzeScaleAndFingering(notes);
+            const analyzedNotes = analyzeScaleAndFingering(notes, settings);
 
-            updateStats(analyzedNotes);
-            updateCharts(analyzedNotes);
+            updateStats(analyzedNotes, settings);
+            updateCharts(analyzedNotes, settings);
             updateTable(analyzedNotes);
             updatePianoVisualization(analyzedNotes);
-            generateInsights(analyzedNotes);
+            generateInsights(analyzedNotes, settings);
         }
 
-        function analyzeScaleAndFingering(notes) {
-            if (notes.length < 2) return notes;
+        function mean(values) {
+            if (values.length === 0) return 0;
+            return values.reduce((sum, value) => sum + value, 0) / values.length;
+        }
 
+        function median(values) {
+            if (values.length === 0) return 0;
+            const sorted = [...values].sort((a, b) => a - b);
+            const middle = Math.floor(sorted.length / 2);
+            return sorted.length % 2 === 0
+                ? (sorted[middle - 1] + sorted[middle]) / 2
+                : sorted[middle];
+        }
+
+        function analyzeScaleAndFingering(notes, settings) {
             // 1. Detect Direction and Segments
             let segments = [];
             let currentSegment = { notes: [notes[0]], direction: null };
@@ -1202,7 +1464,16 @@
             segments.push(currentSegment);
 
             // 2. Assign Fingering based on scale degree position
-            notes.forEach(n => { n.fingering = null; n.isDeviation = false; n.isCrossing = false; n.pitchName = n.name.replace(/[0-9]/g, ''); });
+            notes.forEach(n => {
+                n.fingering = null;
+                n.isCrossing = false;
+                n.timingDeviation = false;
+                n.velocityDeviation = false;
+                n.isDeviation = false;
+                n.velocityBaseline = n.velocity;
+                n.velocityDelta = 0;
+                n.pitchName = n.name.replace(/[0-9]/g, '');
+            });
 
             // Define fingering patterns by scale degree (1-8 = C D E F G A B C for C major)
             // Pattern maps scale degree (0-7 for one octave) to finger number
@@ -1274,83 +1545,114 @@
                 });
             });
 
-            // 3. Mark Deviations
+            // 3. Mark timing and velocity deviations separately.
+            // Velocity is compared with the local median (up to 3 notes on each side,
+            // excluding the note itself) so a single accent does not flag its neighbor.
+            const velocityWindowRadius = 3;
             for (let i = 0; i < notes.length; i++) {
                 const note = notes[i];
-                if (Math.abs(note.offsetMs) > 30) note.isDeviation = true;
-                if (i > 0) {
-                    if (Math.abs(note.velocity - notes[i - 1].velocity) > 25) note.isDeviation = true;
+                note.timingDeviation = Math.abs(note.offsetMs) > settings.timingToleranceMs;
+
+                const neighborVelocities = [];
+                const start = Math.max(0, i - velocityWindowRadius);
+                const end = Math.min(notes.length - 1, i + velocityWindowRadius);
+                for (let j = start; j <= end; j++) {
+                    if (j !== i) neighborVelocities.push(notes[j].velocity);
                 }
+
+                note.velocityBaseline = neighborVelocities.length > 0
+                    ? median(neighborVelocities)
+                    : note.velocity;
+                note.velocityDelta = note.velocity - note.velocityBaseline;
+                note.velocityDeviation = Math.abs(note.velocityDelta) > settings.velocityTolerance;
+                note.isDeviation = note.timingDeviation || note.velocityDeviation;
             }
 
             return notes;
         }
 
-        function updateStats(notes) {
+        function updateStats(notes, settings) {
+            const timingTolerance = settings.timingToleranceMs;
+            const velocityTolerance = settings.velocityTolerance;
             const offsets = notes.map(n => n.offsetMs);
             const velocities = notes.map(n => n.velocity);
 
-            // Avg Offset: based on absolute offsets
-            const absOffsets = offsets.map(Math.abs);
-            const avgAbsOffset = absOffsets.reduce((a, b) => a + b, 0) / notes.length;
+            const avgAbsOffset = mean(offsets.map(Math.abs));
+            const signedMeanOffset = mean(offsets);
+            const timingSd = Math.sqrt(mean(offsets.map(offset => (offset - signedMeanOffset) ** 2)));
 
-            // Late/Early percentages: notes with significant timing deviation (>30ms)
-            const THRESHOLD = 30;
-            const lateNotes = notes.filter(n => n.offsetMs > THRESHOLD);
-            const earlyNotes = notes.filter(n => n.offsetMs < -THRESHOLD);
-            const latePct = (lateNotes.length / notes.length) * 100;
-            const earlyPct = (earlyNotes.length / notes.length) * 100;
+            const lateCount = notes.filter(n => n.offsetMs > timingTolerance).length;
+            const earlyCount = notes.filter(n => n.offsetMs < -timingTolerance).length;
+            const latePct = (lateCount / notes.length) * 100;
+            const earlyPct = (earlyCount / notes.length) * 100;
 
-            // Velocity Spread: range (max - min)
-            const maxVel = Math.max(...velocities);
-            const minVel = Math.min(...velocities);
-            const velRange = maxVel - minVel;
+            const velRange = Math.max(...velocities) - Math.min(...velocities);
 
-            // Accuracy: percentage of notes without deviations
-            const deviationCount = notes.filter(n => n.isDeviation).length;
-            const accuracy = ((notes.length - deviationCount) / notes.length) * 100;
+            const timingOkCount = notes.filter(n => !n.timingDeviation).length;
+            const timingOkPct = (timingOkCount / notes.length) * 100;
 
-            // Update DOM
+            const colorByTolerance = (value, tolerance) => {
+                if (value <= tolerance * 0.5) return '#22c55e';
+                if (value <= tolerance) return '#fbbf24';
+                return '#ef4444';
+            };
+
             document.getElementById('note-count').textContent = notes.length;
 
-            // Avg Offset: average absolute offset (lower is better)
             const avgOffsetEl = document.getElementById('avg-offset');
             avgOffsetEl.textContent = avgAbsOffset.toFixed(1) + 'ms';
-            if (avgAbsOffset <= 15) {
-                avgOffsetEl.style.color = '#22c55e'; // green - excellent
-            } else if (avgAbsOffset <= 30) {
-                avgOffsetEl.style.color = '#fbbf24'; // yellow - acceptable
-            } else {
-                avgOffsetEl.style.color = '#ef4444'; // red - needs work
-            }
+            avgOffsetEl.style.color = colorByTolerance(avgAbsOffset, timingTolerance);
 
-            // Late/Early percentages
-            document.getElementById('late-pct').textContent = latePct.toFixed(0) + '%';
-            document.getElementById('early-pct').textContent = earlyPct.toFixed(0) + '%';
+            const biasEl = document.getElementById('timing-bias');
+            biasEl.textContent = `${signedMeanOffset >= 0 ? '+' : ''}${signedMeanOffset.toFixed(1)}ms`;
+            biasEl.style.color = colorByTolerance(Math.abs(signedMeanOffset), timingTolerance);
 
-            // Velocity Spread
+            const sdEl = document.getElementById('timing-sd');
+            sdEl.textContent = timingSd.toFixed(1) + 'ms';
+            sdEl.style.color = colorByTolerance(timingSd, timingTolerance);
+
+            const lateEl = document.getElementById('late-pct');
+            lateEl.textContent = latePct.toFixed(0) + '%';
+            lateEl.style.color = latePct === 0 ? '#4ade80' : '#fbbf24';
+
+            const earlyEl = document.getElementById('early-pct');
+            earlyEl.textContent = earlyPct.toFixed(0) + '%';
+            earlyEl.style.color = earlyPct === 0 ? '#4ade80' : '#38bdf8';
+
             const velSpreadEl = document.getElementById('vel-spread');
             velSpreadEl.textContent = velRange;
-            if (velRange <= 15) {
-                velSpreadEl.style.color = '#22c55e'; // green - very even
-            } else if (velRange <= 30) {
-                velSpreadEl.style.color = '#fbbf24'; // yellow - acceptable
+            if (velRange <= velocityTolerance * 0.6) {
+                velSpreadEl.style.color = '#22c55e';
+            } else if (velRange <= velocityTolerance) {
+                velSpreadEl.style.color = '#fbbf24';
             } else {
-                velSpreadEl.style.color = '#ef4444'; // red - uneven
+                velSpreadEl.style.color = '#ef4444';
             }
 
-            const accEl = document.getElementById('accuracy');
-            accEl.textContent = accuracy.toFixed(0) + '%';
-            if (accuracy >= 90) {
-                accEl.style.color = '#22c55e'; // green
-            } else if (accuracy >= 70) {
-                accEl.style.color = '#fbbf24'; // yellow
+            const timingOkEl = document.getElementById('timing-ok');
+            timingOkEl.textContent = timingOkPct.toFixed(0) + '%';
+            if (timingOkPct >= 90) {
+                timingOkEl.style.color = '#22c55e';
+            } else if (timingOkPct >= 70) {
+                timingOkEl.style.color = '#fbbf24';
             } else {
-                accEl.style.color = '#ef4444'; // red
+                timingOkEl.style.color = '#ef4444';
             }
+
+            // Keep tooltips in sync with the active tolerances.
+            document.getElementById('avg-offset-card').dataset.tooltip =
+                `Average absolute timing error. Measures overall precision regardless of being early or late. Notes beyond ±${timingTolerance}ms count as late or early.`;
+            document.getElementById('late-card').dataset.tooltip =
+                `Percentage of notes played behind the beat by more than ±${timingTolerance}ms.`;
+            document.getElementById('early-card').dataset.tooltip =
+                `Percentage of notes played ahead of the beat by more than ±${timingTolerance}ms.`;
+            document.getElementById('vel-spread-card').dataset.tooltip =
+                `The range between your loudest and softest notes. A velocity outlier differs from surrounding notes by more than ±${velocityTolerance}.`;
+            document.getElementById('timing-ok-card').dataset.tooltip =
+                `Percentage of notes within ±${timingTolerance}ms of the grid. Velocity outliers (more than ±${velocityTolerance} from surrounding notes) are evaluated separately.`;
         }
 
-        function updateCharts(notes) {
+        function updateCharts(notes, settings) {
             const labels = notes.map(n => n.index);
             const velocities = notes.map(n => n.velocity);
             const offsets = notes.map(n => n.offsetMs);
@@ -1399,8 +1701,8 @@
                         backgroundColor: 'rgba(56, 189, 248, 0.1)',
                         fill: true,
                         tension: 0.3,
-                        pointBackgroundColor: notes.map(n => n.isDeviation ? '#ef4444' : '#38bdf8'),
-                        pointRadius: notes.map(n => n.isDeviation ? 6 : 3)
+                        pointBackgroundColor: notes.map(n => n.velocityDeviation ? '#ef4444' : '#38bdf8'),
+                        pointRadius: notes.map(n => n.velocityDeviation ? 6 : 3)
                     }]
                 },
                 options: {
@@ -1420,6 +1722,8 @@
                                     let label = `Note: ${note.name} (${direction}) | Vel: ${note.velocity}`;
                                     if (note.fingering) label += ` | Finger: ${note.fingering}`;
                                     if (note.isCrossing) label += ` (Crossing)`;
+                                    label += ` | Local median: ${note.velocityBaseline.toFixed(0)} (${note.velocityDelta >= 0 ? '+' : ''}${note.velocityDelta.toFixed(0)})`;
+                                    if (note.velocityDeviation) label += ` | Velocity outlier (>±${settings.velocityTolerance})`;
                                     return label;
                                 }
                             }
@@ -1436,8 +1740,8 @@
                     datasets: [{
                         label: 'Offset from Grid (ms)',
                         data: offsets,
-                        backgroundColor: notes.map(n => n.isDeviation ? 'rgba(239, 68, 68, 0.8)' : (n.direction === 'ascending' ? 'rgba(34, 197, 94, 0.6)' : 'rgba(56, 189, 248, 0.6)')),
-                        borderColor: notes.map(n => n.isDeviation ? '#ef4444' : (n.direction === 'ascending' ? '#22c55e' : '#38bdf8')),
+                        backgroundColor: notes.map(n => n.timingDeviation ? 'rgba(239, 68, 68, 0.8)' : (n.direction === 'ascending' ? 'rgba(34, 197, 94, 0.6)' : 'rgba(56, 189, 248, 0.6)')),
+                        borderColor: notes.map(n => n.timingDeviation ? '#ef4444' : (n.direction === 'ascending' ? '#22c55e' : '#38bdf8')),
                         borderWidth: 1
                     }, {
                         label: 'Rolling Average (7 notes)',
@@ -1503,6 +1807,7 @@
                                         let label = `Note: ${note.name} (${direction}) | Offset: ${note.offsetMs.toFixed(1)}ms`;
                                         if (note.fingering) label += ` | Finger: ${note.fingering}`;
                                         if (note.isCrossing) label += ` (Crossing)`;
+                                        if (note.timingDeviation) label += ` | Outside ±${settings.timingToleranceMs}ms`;
                                         return label;
                                     } else {
                                         return `Rolling Average: ${context.parsed.y.toFixed(1)}ms`;
@@ -1577,14 +1882,14 @@
 
             // Finger-Note Analysis for Ascending
             const ascendingNotes = notes.filter(n => n.direction === 'ascending');
-            fingerNoteChartAsc = renderFingerNoteSection('fingerNoteChartAsc', 'aggregate-stats-asc', ascendingNotes);
+            fingerNoteChartAsc = renderFingerNoteSection('fingerNoteChartAsc', 'aggregate-stats-asc', ascendingNotes, settings);
 
             // Finger-Note Analysis for Descending
             const descendingNotes = notes.filter(n => n.direction === 'descending');
-            fingerNoteChartDesc = renderFingerNoteSection('fingerNoteChartDesc', 'aggregate-stats-desc', descendingNotes);
+            fingerNoteChartDesc = renderFingerNoteSection('fingerNoteChartDesc', 'aggregate-stats-desc', descendingNotes, settings);
         }
 
-        function renderFingerNoteSection(canvasId, tableContainerId, sectionNotes) {
+        function renderFingerNoteSection(canvasId, tableContainerId, sectionNotes, settings) {
             if (sectionNotes.length === 0) {
                 document.getElementById(tableContainerId).innerHTML = '<p class="empty-section-message">No data for this direction</p>';
                 document.getElementById(canvasId).style.display = 'none';
@@ -1594,9 +1899,16 @@
 
             const aggregates = aggregateAnalysis(sectionNotes);
             const fingerLabels = aggregates.map(a => `${a.note} (F${a.finger})`);
-            const fingerPosOffsets = aggregates.map(a => a.avgPosOffset);
-            const fingerNegOffsets = aggregates.map(a => a.avgNegOffset);
-            const fingerVels = aggregates.map(a => a.avgVelocity);
+            const avgOffsets = aggregates.map(a => a.avgOffset);
+            const avgVels = aggregates.map(a => a.avgVelocity);
+            const barColors = aggregates.map(a => {
+                if (Math.abs(a.avgOffset) > settings.timingToleranceMs) {
+                    return { background: 'rgba(239, 68, 68, 0.75)', border: '#ef4444' };
+                }
+                return a.avgOffset >= 0
+                    ? { background: 'rgba(251, 191, 36, 0.7)', border: '#fbbf24' }
+                    : { background: 'rgba(56, 189, 248, 0.7)', border: '#38bdf8' };
+            });
 
             const ctx = document.getElementById(canvasId).getContext('2d');
             const chart = new Chart(ctx, {
@@ -1605,27 +1917,19 @@
                     labels: fingerLabels,
                     datasets: [
                         {
-                            label: 'Avg Late (ms)',
-                            data: fingerPosOffsets,
-                            backgroundColor: 'rgba(34, 197, 94, 0.7)',
-                            borderColor: '#22c55e',
-                            borderWidth: 1,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: 'Avg Early (ms)',
-                            data: fingerNegOffsets,
-                            backgroundColor: 'rgba(56, 189, 248, 0.7)',
-                            borderColor: '#38bdf8',
+                            label: 'Avg Offset (ms)',
+                            data: avgOffsets,
+                            backgroundColor: barColors.map(c => c.background),
+                            borderColor: barColors.map(c => c.border),
                             borderWidth: 1,
                             yAxisID: 'y'
                         },
                         {
                             label: 'Avg Velocity',
-                            data: fingerVels,
+                            data: avgVels,
                             type: 'line',
-                            borderColor: '#fbbf24',
-                            backgroundColor: '#fbbf24',
+                            borderColor: '#a855f7',
+                            backgroundColor: '#a855f7',
                             borderDash: [5, 5],
                             yAxisID: 'y1'
                         }
@@ -1636,13 +1940,14 @@
                     maintainAspectRatio: false,
                     scales: {
                         y: {
-                            title: { display: true, text: 'Offset (ms)', color: '#94a3b8' },
+                            beginAtZero: true,
+                            title: { display: true, text: 'Avg Offset (ms, + late / − early)', color: '#94a3b8' },
                             grid: { color: '#334155' },
                             ticks: { color: '#94a3b8' }
                         },
                         y1: {
                             position: 'right',
-                            title: { display: true, text: 'Velocity', color: '#94a3b8' },
+                            title: { display: true, text: 'Avg Velocity', color: '#94a3b8' },
                             grid: { display: false },
                             ticks: { color: '#94a3b8' },
                             min: 0, max: 127
@@ -1653,12 +1958,23 @@
                         }
                     },
                     plugins: {
-                        legend: { labels: { color: '#f8fafc' } }
+                        legend: { labels: { color: '#f8fafc' } },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const a = aggregates[context.dataIndex];
+                                    if (context.datasetIndex === 0) {
+                                        return `Avg Offset: ${a.avgOffset >= 0 ? '+' : ''}${a.avgOffset.toFixed(1)}ms (SD ${a.offsetSd.toFixed(1)}ms, n=${a.count})`;
+                                    }
+                                    return `Avg Velocity: ${a.avgVelocity.toFixed(1)}`;
+                                }
+                            }
+                        }
                     }
                 }
             });
 
-            updateAggregateTable(tableContainerId, aggregates);
+            updateAggregateTable(tableContainerId, aggregates, settings);
             return chart;
         }
 
@@ -1668,60 +1984,58 @@
                 if (!n.fingering) return;
                 const key = `${n.fingering}-${n.name}`;
                 if (!groups[key]) {
-                    groups[key] = { finger: n.fingering, note: n.name, midi: n.midi, posOffsets: [], negOffsets: [], velocities: [] };
+                    groups[key] = { finger: n.fingering, note: n.name, midi: n.midi, offsets: [], velocities: [] };
                 }
-                if (n.offsetMs >= 0) {
-                    groups[key].posOffsets.push(n.offsetMs);
-                } else {
-                    groups[key].negOffsets.push(n.offsetMs);
-                }
+                groups[key].offsets.push(n.offsetMs);
                 groups[key].velocities.push(n.velocity);
             });
 
             return Object.values(groups).map(g => {
-                const posCount = g.posOffsets.length;
-                const negCount = g.negOffsets.length;
+                const avgOffset = mean(g.offsets);
                 return {
                     finger: g.finger,
                     note: g.note,
                     midi: g.midi,
-                    avgPosOffset: posCount > 0 ? g.posOffsets.reduce((a, b) => a + b, 0) / posCount : 0,
-                    avgNegOffset: negCount > 0 ? g.negOffsets.reduce((a, b) => a + b, 0) / negCount : 0,
-                    avgVelocity: g.velocities.reduce((a, b) => a + b, 0) / g.velocities.length,
-                    count: posCount + negCount
+                    avgOffset: avgOffset,
+                    offsetSd: Math.sqrt(mean(g.offsets.map(offset => (offset - avgOffset) ** 2))),
+                    avgVelocity: mean(g.velocities),
+                    count: g.offsets.length,
+                    earlyCount: g.offsets.filter(offset => offset < 0).length,
+                    lateCount: g.offsets.filter(offset => offset >= 0).length
                 };
             }).sort((a, b) => a.midi - b.midi || a.finger - b.finger);
         }
 
-        function updateAggregateTable(containerId, aggregates) {
+        function updateAggregateTable(containerId, aggregates, settings) {
             const container = document.getElementById(containerId);
             if (!container) return;
+            const timingTolerance = settings.timingToleranceMs;
             let html = `
                 <table style="margin-top: 1rem;">
                     <thead>
                         <tr>
                             <th>Finger</th>
                             <th>Note</th>
-                            <th>Avg Early/Late (ms)</th>
+                            <th>Avg Offset (ms)</th>
+                            <th>SD (ms)</th>
                             <th>Avg Velocity</th>
-                            <th>Sample Count</th>
+                            <th>Early / Late</th>
+                            <th>Samples</th>
                         </tr>
                     </thead>
                     <tbody>
             `;
 
             aggregates.forEach(a => {
-                const posColor = a.avgPosOffset > 25 ? '#f87171' : (a.avgPosOffset < 15 ? '#4ade80' : 'inherit');
-                const negColor = a.avgNegOffset < -25 ? '#f87171' : (a.avgNegOffset > -15 ? '#4ade80' : 'inherit');
+                const offsetColor = Math.abs(a.avgOffset) > timingTolerance ? '#f87171' : '#4ade80';
                 html += `
                     <tr>
                         <td>Finger ${a.finger}</td>
                         <td>${a.note}</td>
-                        <td style="font-weight: bold;">
-                            <span style="color: ${negColor}">${a.avgNegOffset.toFixed(1)}</span> / 
-                            <span style="color: ${posColor}">+${a.avgPosOffset.toFixed(1)}</span>
-                        </td>
+                        <td style="font-weight: bold; color: ${offsetColor};">${a.avgOffset >= 0 ? '+' : ''}${a.avgOffset.toFixed(1)}</td>
+                        <td>${a.offsetSd.toFixed(1)}</td>
                         <td>${a.avgVelocity.toFixed(1)}</td>
+                        <td>${a.earlyCount} / ${a.lateCount}</td>
                         <td>${a.count}</td>
                     </tr>
                 `;
@@ -1739,70 +2053,94 @@
                 const tr = document.createElement('tr');
                 if (n.isDeviation) tr.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
 
-                const statusIcon = n.isDeviation ? '⚠️' : (n.isCrossing ? '🔄' : '✅');
-                const crossingText = n.isCrossing ? '<small>(Crossing)</small>' : '';
+                const statusFlags = [];
+                if (n.timingDeviation) statusFlags.push('<span class="status-flag timing">Timing</span>');
+                if (n.velocityDeviation) statusFlags.push('<span class="status-flag velocity">Velocity</span>');
+                const statusHtml = statusFlags.length > 0 ? statusFlags.join('') : '<span class="status-ok">OK</span>';
+                const crossingText = n.isCrossing ? '<small style="color:#f59e0b;">(Crossing)</small>' : '';
+                const velocityTitle = `Local median: ${n.velocityBaseline.toFixed(0)} (${n.velocityDelta >= 0 ? '+' : ''}${n.velocityDelta.toFixed(0)})`;
 
                 tr.innerHTML = `
                     <td>${n.index}</td>
                     <td>${n.name}</td>
-                    <td style="font-weight: bold; color: ${n.isDeviation ? '#f87171' : 'inherit'}">${n.velocity}</td>
+                    <td style="font-weight: bold; color: ${n.velocityDeviation ? '#f87171' : 'inherit'};" title="${velocityTitle}">${n.velocity}</td>
                     <td>${n.fingering || '-'} ${crossingText}</td>
-                    <td>${(n.targetTicks).toFixed(0)} ticks</td>
-                    <td>${(n.actualTicks).toFixed(0)} ticks</td>
-                    <td style="color: ${n.offsetMs >= 0 ? '#4ade80' : '#f87171'}">${n.offsetMs.toFixed(1)}</td>
-                    <td>${statusIcon} ${n.isDeviation ? '<span style="color:#f87171; font-size: 0.7rem;">DEVIATION</span>' : ''}</td>
+                    <td title="${n.targetTicks.toFixed(0)} ticks">${n.targetTime.toFixed(3)} s</td>
+                    <td title="${n.actualTicks.toFixed(0)} ticks">${n.time.toFixed(3)} s</td>
+                    <td style="color: ${n.timingDeviation ? '#f87171' : '#4ade80'};">${n.offsetMs >= 0 ? '+' : ''}${n.offsetMs.toFixed(1)}</td>
+                    <td>${statusHtml}</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        function generateInsights(notes) {
-            const velocities = notes.map(n => n.velocity);
+        function generateInsights(notes, settings) {
+            const timingTolerance = settings.timingToleranceMs;
+            const velocityTolerance = settings.velocityTolerance;
             const offsets = notes.map(n => n.offsetMs);
-            const absOffsets = offsets.map(Math.abs);
+            const velocities = notes.map(n => n.velocity);
 
-            const avgOffset = absOffsets.reduce((a, b) => a + b, 0) / notes.length;
-            const maxVel = Math.max(...velocities);
-            const minVel = Math.min(...velocities);
-            const velRange = maxVel - minVel;
+            const avgAbsOffset = mean(offsets.map(Math.abs));
+            const signedMeanOffset = mean(offsets);
+            const timingSd = Math.sqrt(mean(offsets.map(offset => (offset - signedMeanOffset) ** 2)));
+            const velRange = Math.max(...velocities) - Math.min(...velocities);
 
             const tagsContainer = document.getElementById('insight-tags');
             const textContainer = document.getElementById('insight-text');
             tagsContainer.innerHTML = '';
+            const insights = [];
 
-            let insights = [];
+            const timingDeviations = notes.filter(n => n.timingDeviation);
+            const velocityDeviations = notes.filter(n => n.velocityDeviation);
+            const crossingTiming = timingDeviations.filter(n => n.isCrossing);
+            const crossingVelocity = velocityDeviations.filter(n => n.isCrossing);
 
-            const deviations = notes.filter(n => n.isDeviation);
-            const crossingDeviations = notes.filter(n => n.isDeviation && n.isCrossing);
-
-            if (deviations.length === 0) {
-                tagsContainer.innerHTML += '<span class="tag tag-good">Perfect Consistency</span>';
-                insights.push("Flawless execution! No significant deviations in timing or velocity detected.");
+            if (timingDeviations.length === 0 && velocityDeviations.length === 0) {
+                tagsContainer.innerHTML += '<span class="tag tag-good">Clean Performance</span>';
+                insights.push(`No notes exceeded the timing (±${timingTolerance}ms) or velocity (±${velocityTolerance}) tolerances.`);
             } else {
-                tagsContainer.innerHTML += `<span class="tag tag-danger">${deviations.length} Deviations</span>`;
-                insights.push(`Detected <b>${deviations.length}</b> important deviations where the feel becomes uneven.`);
+                if (timingDeviations.length > 0) {
+                    tagsContainer.innerHTML += `<span class="tag tag-warning">${timingDeviations.length} Timing</span>`;
+                    insights.push(`<b>${timingDeviations.length}</b> of ${notes.length} notes were outside the ±${timingTolerance}ms timing tolerance.`);
+                }
+                if (velocityDeviations.length > 0) {
+                    tagsContainer.innerHTML += `<span class="tag tag-muted">${velocityDeviations.length} Velocity</span>`;
+                    insights.push(`<b>${velocityDeviations.length}</b> notes differed from surrounding notes by more than ±${velocityTolerance} velocity units.`);
+                }
             }
 
-            if (crossingDeviations.length > 0) {
+            if (crossingTiming.length > 0 || crossingVelocity.length > 0) {
                 tagsContainer.innerHTML += '<span class="tag tag-warning">Crossing Issues</span>';
-                insights.push(`<b>Warning:</b> Several deviations occur during finger-crossings (thumb-under/finger-over). Focus on smooth rotation at these points.`);
+                const crossingParts = [];
+                if (crossingTiming.length > 0) crossingParts.push(`${crossingTiming.length} timing`);
+                if (crossingVelocity.length > 0) crossingParts.push(`${crossingVelocity.length} velocity`);
+                insights.push(`Outliers during estimated finger-crossings: ${crossingParts.join(' and ')}. Focus on smooth rotation at these points.`);
             }
 
-            if (avgOffset < 15) {
-                insights.push("Overall timing is professional grade.");
-            } else if (avgOffset < 40) {
-                insights.push("Overall timing is solid and rhythmic.");
+            if (avgAbsOffset <= timingTolerance * 0.5) {
+                insights.push(`Timing is tight: average absolute error is <b>${avgAbsOffset.toFixed(1)}ms</b>.`);
+            } else if (avgAbsOffset <= timingTolerance) {
+                insights.push(`Timing is mostly controlled, with an average absolute error of <b>${avgAbsOffset.toFixed(1)}ms</b>.`);
+            } else {
+                insights.push(`Average absolute timing error is <b>${avgAbsOffset.toFixed(1)}ms</b>, above the ±${timingTolerance}ms tolerance.`);
             }
 
-            const totalOffset = offsets.reduce((a, b) => a + b, 0);
-            if (totalOffset > 10 * notes.length) {
-                insights.push("A consistent tendency to play <b>behind the beat</b>.");
-            } else if (totalOffset < -10 * notes.length) {
-                insights.push("A consistent tendency to play <b>ahead of the beat</b>.");
+            if (signedMeanOffset > 10) {
+                insights.push(`Average signed offset is <b>+${signedMeanOffset.toFixed(1)}ms</b>, a tendency to play <b>behind the beat</b>.`);
+            } else if (signedMeanOffset < -10) {
+                insights.push(`Average signed offset is <b>${signedMeanOffset.toFixed(1)}ms</b>, a tendency to play <b>ahead of the beat</b>.`);
             }
 
-            if (velRange < 20) {
-                insights.push("Dynamics are remarkably even across the scale.");
+            if (notes.length >= 4 && Math.abs(signedMeanOffset) > timingTolerance * 0.75 && timingSd <= timingTolerance * 0.5) {
+                insights.push(`Variability is relatively low (SD ${timingSd.toFixed(1)}ms), so much of the offset is a constant shift. Check grid alignment, count-in, or latency.`);
+            } else if (timingSd > timingTolerance && notes.length >= 4) {
+                insights.push(`Timing varies widely around your average (SD ${timingSd.toFixed(1)}ms).`);
+            }
+
+            if (velocityDeviations.length === 0 && velRange < velocityTolerance * 0.6) {
+                insights.push("Dynamics are even across the scale.");
+            } else if (velocityDeviations.length === 0 && velRange <= velocityTolerance) {
+                insights.push("Dynamics are fairly consistent overall.");
             }
 
             textContainer.innerHTML = insights.join('<br><br>');
@@ -1833,12 +2171,14 @@
         function renderPianoKeyboard(containerId, notes, direction) {
             const pianoContainer = document.getElementById(containerId);
             pianoContainer.innerHTML = '';
+            const pianoOuter = pianoContainer.closest('.piano-container');
+            pianoOuter.querySelectorAll('.empty-section-message').forEach(el => el.remove());
 
             if (notes.length === 0) {
                 const emptyMsg = document.createElement('div');
                 emptyMsg.className = 'empty-section-message';
                 emptyMsg.textContent = `No ${direction} notes in this recording`;
-                pianoContainer.parentElement.parentElement.querySelector('.piano-container').appendChild(emptyMsg);
+                pianoOuter.appendChild(emptyMsg);
                 return;
             }
 

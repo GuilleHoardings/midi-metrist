@@ -14,20 +14,29 @@ You can use the tool directly in your browser without any installation:
 
 ### 1. Performance Dashboard
 - **Notes Count**: Total notes analyzed.
-- **Avg Offset**: Average absolute timing error in milliseconds.
-- **Late/Early %**: Percentage of notes played significantly behind or ahead of the beat (>30ms).
+- **Avg |Offset|**: Average absolute timing error in milliseconds.
+- **Timing Bias**: Average signed offset (+ late, − early), separating a constant shift from inconsistency.
+- **Timing SD**: Standard deviation of offsets around the average, showing how consistent the timing is.
+- **Late/Early %**: Percentage of notes outside the timing tolerance behind or ahead of the grid.
 - **Velocity Spread**: Range between loudest and softest notes (lower = more even touch).
-- **Professional Accuracy**: Overall consistency score based on timing and dynamic precision.
+- **Timing OK**: Percentage of notes within the timing tolerance. Velocity outliers are evaluated separately.
 
-### 2. Interactive Piano Visualization
+### 2. Analysis Controls
+- **MIDI Track Selection**: Choose which non-empty track to analyze instead of silently using the first one.
+- **Grid Selection**: Analyze against quarter notes, eighth notes, sixteenth notes, or eighth-note triplets.
+- **Grid Alignment**: Optionally align beat 1 to the first note to remove count-in latency.
+- **Configurable Tolerances**: Set the timing tolerance (ms) and velocity tolerance separately.
+- **Tempo-Map Aware**: Timing offsets use the MIDI tempo map, so later tempo changes are respected.
+
+### 3. Interactive Piano Visualization
 - **Scale Mapping**: Visualizes your performance on a virtual 88-key piano.
 - **Directional Analysis**: Separate visualizations for ascending and descending scale patterns.
-- **Crossing Detection**: Automatically identifies finger crossings (thumb-under/finger-over) and highlights them with motion indicators.
+- **Crossing Detection**: Automatically identifies estimated finger crossings (thumb-under/finger-over) and highlights them with motion indicators. Fingering is currently estimated from a C-major pattern for the selected hand.
 
-### 3. Finger-Note Distribution Analysis
+### 4. Finger-Note Distribution Analysis
 - **Pitch-Specific Data**: Distinguishes between octaves (e.g., C4 vs C5) to isolate range-specific technical weaknesses.
 - **Directional Split**: Separate charts for ascending and descending movements to catch directional bias.
-- **Micro-Timing**: Detailed breakdown of Avg Late (+) and Avg Early (-) offsets.
+- **Micro-Timing**: Signed average offset with standard deviation and sample count, so consistent bias and variability are not hidden by separate early/late averages.
 
 ## 🛠️ Technical Stack
 
