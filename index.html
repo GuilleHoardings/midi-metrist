@@ -292,8 +292,8 @@
         }
 
         .cloud-dot.deviation {
-            background: #ef4444;
-            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+            background: #94a3b8;
+            box-shadow: 0 0 0 2px #ef4444, 0 0 6px rgba(239, 68, 68, 0.45);
         }
 
         .chart-hint {
@@ -812,8 +812,9 @@
         }
 
         .legend-color.deviation {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+            background: transparent;
+            border: 2px solid #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
         }
 
         .legend-color.crossing {
@@ -881,9 +882,7 @@
         }
 
         .white-key.played.deviation {
-            background: linear-gradient(180deg, #fecaca 0%, #fca5a5 85%, #f87171 100%);
-            border-color: #ef4444;
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6), inset 0 -5px 15px rgba(239, 68, 68, 0.3);
+            box-shadow: inset 0 0 0 3px #ef4444, 0 0 15px rgba(239, 68, 68, 0.6), inset 0 -5px 15px rgba(239, 68, 68, 0.25);
             animation: pulse-deviation 1.5s ease-in-out infinite;
         }
 
@@ -920,8 +919,7 @@
         }
 
         .black-key.played.deviation {
-            background: linear-gradient(180deg, #991b1b 0%, #b91c1c 60%, #dc2626 100%);
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.7);
+            box-shadow: inset 0 0 0 3px #ef4444, 0 0 15px rgba(239, 68, 68, 0.7);
             animation: pulse-deviation 1.5s ease-in-out infinite;
         }
 
@@ -1126,10 +1124,7 @@
         }
 
         .pattern-note.deviation {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1));
-            border: 1px solid rgba(239, 68, 68, 0.5);
-            color: #f87171;
-            box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
+            box-shadow: 0 0 0 2px #ef4444, 0 0 10px rgba(239, 68, 68, 0.45);
         }
 
         .pattern-note .note-name {
@@ -1445,8 +1440,8 @@
                     </span>
                 </div>
                 <p class="chart-hint">Each dot is one note. X shows the timing offset in milliseconds
-                    (early ← 0 → late); Y shows pitch. The shaded band is the current timing tolerance.
-                    Click any dot to inspect that note.</p>
+                    (early ← 0 → late); Y shows pitch. The shaded band is the current timing tolerance;
+                    red rings mark notes outside it. Click any dot to inspect that note.</p>
                 <div class="chart-container pitch-cloud-container">
                     <canvas id="pitchCloudChart"></canvas>
                 </div>
@@ -2110,6 +2105,31 @@
             }
         };
 
+        const outlierRingPlugin = {
+            id: 'outlierRing',
+            afterDatasetsDraw(chart) {
+                const outlierIndices = chart.$outlierIndices;
+                if (!outlierIndices || outlierIndices.size === 0) return;
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+                const radius = chart.$outlierRingRadius || 9;
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = 'rgba(239, 68, 68, 0.55)';
+                ctx.shadowBlur = 6;
+                outlierIndices.forEach(index => {
+                    const element = meta.data[index];
+                    if (!element) return;
+                    ctx.beginPath();
+                    ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+        };
+
         const selectionMarkerPlugin = {
             id: 'selectionMarker',
             afterDatasetsDraw(chart) {
@@ -2136,7 +2156,7 @@
                 if (isScatter) {
                     ctx.setLineDash([]);
                     ctx.beginPath();
-                    ctx.arc(element.x, element.y, 9, 0, Math.PI * 2);
+                    ctx.arc(element.x, element.y, 12, 0, Math.PI * 2);
                     ctx.stroke();
                 }
                 ctx.restore();
@@ -2221,23 +2241,20 @@
             if (yRange > 56) yTickStep = 12;
 
             const cloudPointColors = notes.map(n => {
-                if (n.timingDeviation) return 'rgba(239, 68, 68, 0.9)';
-                if (n.direction === 'ascending') return 'rgba(34, 197, 94, 0.8)';
-                if (n.direction === 'descending') return 'rgba(56, 189, 248, 0.8)';
-                return 'rgba(148, 163, 184, 0.8)';
+                if (n.direction === 'ascending') return 'rgba(34, 197, 94, 0.85)';
+                if (n.direction === 'descending') return 'rgba(56, 189, 248, 0.85)';
+                return 'rgba(148, 163, 184, 0.85)';
             });
             const cloudPointBorders = notes.map(n => {
-                if (n.timingDeviation) return '#ef4444';
                 if (n.direction === 'ascending') return '#22c55e';
                 if (n.direction === 'descending') return '#38bdf8';
                 return '#94a3b8';
             });
-            const cloudPointRadii = notes.map(n => n.timingDeviation ? 7 : 5);
 
             const ctxCloud = document.getElementById('pitchCloudChart').getContext('2d');
             pitchCloudChart = new Chart(ctxCloud, {
                 type: 'scatter',
-                plugins: [timingBandPlugin, selectionMarkerPlugin],
+                plugins: [timingBandPlugin, outlierRingPlugin, selectionMarkerPlugin],
                 data: {
                     datasets: [{
                         label: 'Timing by pitch',
@@ -2245,8 +2262,8 @@
                         pointBackgroundColor: cloudPointColors,
                         pointBorderColor: cloudPointBorders,
                         pointBorderWidth: 1,
-                        pointRadius: cloudPointRadii,
-                        pointHoverRadius: 9,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
                         pointHoverBorderColor: '#f8fafc',
                         pointHoverBorderWidth: 2
                     }]
@@ -2327,10 +2344,16 @@
                 }
             });
 
+            pitchCloudChart.$outlierIndices = new Set(
+                notes.map((note, index) => note.timingDeviation ? index : -1)
+                    .filter(index => index >= 0)
+            );
+            pitchCloudChart.$outlierRingRadius = 9;
+
             const ctxVel = document.getElementById('velocityChart').getContext('2d');
             velocityChart = new Chart(ctxVel, {
                 type: 'line',
-                plugins: [selectionMarkerPlugin],
+                plugins: [outlierRingPlugin, selectionMarkerPlugin],
                 data: {
                     labels: labels,
                     datasets: [{
@@ -2340,8 +2363,10 @@
                         backgroundColor: 'rgba(56, 189, 248, 0.1)',
                         fill: true,
                         tension: 0.3,
-                        pointBackgroundColor: notes.map(n => n.velocityDeviation ? '#ef4444' : '#38bdf8'),
-                        pointRadius: notes.map(n => n.velocityDeviation ? 6 : 3)
+                        pointBackgroundColor: '#38bdf8',
+                        pointBorderColor: '#38bdf8',
+                        pointRadius: 3,
+                        pointHoverRadius: 6
                     }]
                 },
                 options: {
@@ -2374,6 +2399,12 @@
                 }
             });
 
+            velocityChart.$outlierIndices = new Set(
+                notes.map((note, index) => note.velocityDeviation ? index : -1)
+                    .filter(index => index >= 0)
+            );
+            velocityChart.$outlierRingRadius = 7;
+
             const ctxOff = document.getElementById('offsetChart').getContext('2d');
             offsetChart = new Chart(ctxOff, {
                 type: 'bar',
@@ -2383,9 +2414,18 @@
                     datasets: [{
                         label: 'Offset from Grid (ms)',
                         data: offsets,
-                        backgroundColor: notes.map(n => n.timingDeviation ? 'rgba(239, 68, 68, 0.8)' : (n.direction === 'ascending' ? 'rgba(34, 197, 94, 0.6)' : 'rgba(56, 189, 248, 0.6)')),
-                        borderColor: notes.map(n => n.timingDeviation ? '#ef4444' : (n.direction === 'ascending' ? '#22c55e' : '#38bdf8')),
-                        borderWidth: 1
+                        backgroundColor: notes.map(n => {
+                            if (n.direction === 'ascending') return 'rgba(34, 197, 94, 0.6)';
+                            if (n.direction === 'descending') return 'rgba(56, 189, 248, 0.6)';
+                            return 'rgba(148, 163, 184, 0.6)';
+                        }),
+                        borderColor: notes.map(n => {
+                            if (n.timingDeviation) return '#ef4444';
+                            if (n.direction === 'ascending') return '#22c55e';
+                            if (n.direction === 'descending') return '#38bdf8';
+                            return '#94a3b8';
+                        }),
+                        borderWidth: 2
                     }, {
                         label: 'Rolling Average (7 notes)',
                         data: rollingAverage,
@@ -2434,10 +2474,10 @@
                                             hidden: false
                                         },
                                         {
-                                            text: 'Deviation',
-                                            fillStyle: 'rgba(239, 68, 68, 0.8)',
+                                            text: 'Timing outlier',
+                                            fillStyle: 'rgba(0, 0, 0, 0)',
                                             strokeStyle: '#ef4444',
-                                            lineWidth: 1,
+                                            lineWidth: 2,
                                             hidden: false
                                         }
                                     ];
@@ -3077,11 +3117,9 @@
                     const lastPlayed = noteData[noteData.length - 1];
                     key.dataset.noteIndices = noteData.map(note => note.index).join(',');
 
-                    key.classList.add('played');
+                    key.classList.add('played', direction);
                     if (lastPlayed.isDeviation) {
                         key.classList.add('deviation');
-                    } else {
-                        key.classList.add(direction);
                     }
 
                     // Add finger badge
@@ -3150,11 +3188,9 @@
                             const lastPlayed = noteData[noteData.length - 1];
                             key.dataset.noteIndices = noteData.map(note => note.index).join(',');
 
-                            key.classList.add('played');
+                            key.classList.add('played', direction);
                             if (lastPlayed.isDeviation) {
                                 key.classList.add('deviation');
-                            } else {
-                                key.classList.add(direction);
                             }
 
                             // Add finger badge
@@ -3225,10 +3261,9 @@
                 noteEl.className = 'pattern-note';
                 noteEl.dataset.noteIndex = String(note.index);
 
+                noteEl.classList.add(direction);
                 if (note.isDeviation) {
                     noteEl.classList.add('deviation');
-                } else {
-                    noteEl.classList.add(direction);
                 }
 
                 // Create note name

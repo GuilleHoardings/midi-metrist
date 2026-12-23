@@ -32,6 +32,7 @@ You can use the tool directly in your browser without any installation:
 - **Scale Mapping**: Visualizes your performance on a virtual 88-key piano.
 - **Directional Analysis**: Separate visualizations for ascending and descending scale patterns.
 - **Crossing Detection**: Automatically identifies estimated finger crossings (thumb-under/finger-over) and highlights them with motion indicators. Fingering is currently estimated from a C-major pattern for the selected hand.
+- **Outlier Marking**: Outlier notes keep their direction color and are highlighted with a red ring/outline instead of replacing their color.
 
 ### 4. Finger-Note Distribution Analysis
 - **Pitch-Specific Data**: Distinguishes between octaves (e.g., C4 vs C5) to isolate range-specific technical weaknesses.
@@ -41,7 +42,7 @@ You can use the tool directly in your browser without any installation:
 ### 5. Timing Clouds by Pitch
 - **One Point per Note**: Scatter summary plotting timing offset in milliseconds on the X axis and pitch on the Y axis.
 - **Pitch Clouds**: Shows where (early or late) each pitch is usually played and how wide its timing spread is.
-- **Visual Cues**: Points are colored by direction (ascending, descending, static), timing outliers are highlighted in red, and the current tolerance is shown as a subtle band around 0 ms.
+- **Visual Cues**: Points keep their direction color (ascending, descending, static), timing outliers are marked with a red outer ring, and the current tolerance is shown as a subtle band around 0 ms.
 - **Linked Selection**: Click any point to select and inspect that note across the whole app.
 
 ### 6. Interactive Note Explorer
