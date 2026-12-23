@@ -251,6 +251,68 @@
             margin-bottom: 2rem;
         }
 
+        .pitch-cloud-title {
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .pitch-cloud-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .cloud-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .cloud-dot {
+            width: 0.65rem;
+            height: 0.65rem;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+        }
+
+        .cloud-dot.ascending {
+            background: #22c55e;
+        }
+
+        .cloud-dot.descending {
+            background: #38bdf8;
+        }
+
+        .cloud-dot.static {
+            background: #94a3b8;
+        }
+
+        .cloud-dot.deviation {
+            background: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+        }
+
+        .chart-hint {
+            margin: -0.35rem 0 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .pitch-cloud-container {
+            height: 460px;
+        }
+
+        @media (max-width: 768px) {
+            .pitch-cloud-container {
+                height: 380px;
+            }
+        }
+
         .insight-title {
             font-size: 1.25rem;
             font-weight: 600;
@@ -1372,6 +1434,24 @@
                 </div>
             </div>
 
+            <div class="insight-section pitch-cloud-section">
+                <div class="insight-title pitch-cloud-title">
+                    <span>Timing Clouds by Pitch</span>
+                    <span class="pitch-cloud-legend" aria-label="Chart legend">
+                        <span class="cloud-item"><span class="cloud-dot ascending"></span>Ascending</span>
+                        <span class="cloud-item"><span class="cloud-dot descending"></span>Descending</span>
+                        <span class="cloud-item"><span class="cloud-dot static"></span>Static</span>
+                        <span class="cloud-item"><span class="cloud-dot deviation"></span>Timing outlier</span>
+                    </span>
+                </div>
+                <p class="chart-hint">Each dot is one note. X shows the timing offset in milliseconds
+                    (early ← 0 → late); Y shows pitch. The shaded band is the current timing tolerance.
+                    Click any dot to inspect that note.</p>
+                <div class="chart-container pitch-cloud-container">
+                    <canvas id="pitchCloudChart"></canvas>
+                </div>
+            </div>
+
             <div class="charts-grid">
                 <div class="chart-container">
                     <canvas id="offsetChart"></canvas>
@@ -1488,6 +1568,7 @@
         let velocityChart = null;
         let offsetChart = null;
         let intervalChart = null;
+        let pitchCloudChart = null;
         let fingerNoteChartAsc = null;
         let fingerNoteChartDesc = null;
         let currentMidi = null;
@@ -1986,6 +2067,49 @@
                 `Percentage of notes within ±${timingTolerance}ms of the grid. Velocity outliers (more than ±${velocityTolerance} from surrounding notes) are evaluated separately.`;
         }
 
+        function midiNoteName(midi) {
+            const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+            const value = Math.round(midi);
+            if (value < 0 || value > 127) return '';
+            return names[value % 12] + (Math.floor(value / 12) - 1);
+        }
+
+        const timingBandPlugin = {
+            id: 'timingBand',
+            beforeDatasetsDraw(chart) {
+                if (chart.config.type !== 'scatter') return;
+                const xScale = chart.scales && chart.scales.x;
+                if (!xScale) return;
+                const { ctx, chartArea } = chart;
+                const tolerance = Number(chart.options.plugins?.timingBand?.tolerance) || 0;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(chartArea.left, chartArea.top,
+                    chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+                ctx.clip();
+
+                if (tolerance > 0) {
+                    const bandLeft = Math.max(chartArea.left, xScale.getPixelForValue(-tolerance));
+                    const bandRight = Math.min(chartArea.right, xScale.getPixelForValue(tolerance));
+                    if (bandRight > bandLeft) {
+                        ctx.fillStyle = 'rgba(74, 222, 128, 0.08)';
+                        ctx.fillRect(bandLeft, chartArea.top, bandRight - bandLeft,
+                            chartArea.bottom - chartArea.top);
+                    }
+                }
+
+                const zeroX = xScale.getPixelForValue(0);
+                ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(zeroX, chartArea.top);
+                ctx.lineTo(zeroX, chartArea.bottom);
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
         const selectionMarkerPlugin = {
             id: 'selectionMarker',
             afterDatasetsDraw(chart) {
@@ -1994,8 +2118,9 @@
                 const meta = chart.getDatasetMeta(0);
                 const element = meta && meta.data && meta.data[dataIndex];
                 if (!element) return;
-                const { top, bottom } = chart.chartArea;
+                const { top, bottom, left, right } = chart.chartArea;
                 const ctx = chart.ctx;
+                const isScatter = chart.config.type === 'scatter';
                 ctx.save();
                 ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
                 ctx.lineWidth = 2;
@@ -2003,7 +2128,17 @@
                 ctx.beginPath();
                 ctx.moveTo(element.x, top);
                 ctx.lineTo(element.x, bottom);
+                if (isScatter) {
+                    ctx.moveTo(left, element.y);
+                    ctx.lineTo(right, element.y);
+                }
                 ctx.stroke();
+                if (isScatter) {
+                    ctx.setLineDash([]);
+                    ctx.beginPath();
+                    ctx.arc(element.x, element.y, 9, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
                 ctx.restore();
             }
         };
@@ -2022,7 +2157,7 @@
 
         function updateChartSelectionMarkers() {
             const dataIndex = selectedNoteIndex === null ? null : selectedNoteIndex - 1;
-            [velocityChart, offsetChart, intervalChart].forEach(chart => {
+            [pitchCloudChart, velocityChart, offsetChart, intervalChart].forEach(chart => {
                 if (!chart) return;
                 chart.$selectedDataIndex = dataIndex;
                 chart.draw();
@@ -2063,8 +2198,134 @@
             if (velocityChart) velocityChart.destroy();
             if (offsetChart) offsetChart.destroy();
             if (intervalChart) intervalChart.destroy();
+            if (pitchCloudChart) pitchCloudChart.destroy();
             if (fingerNoteChartAsc) fingerNoteChartAsc.destroy();
             if (fingerNoteChartDesc) fingerNoteChartDesc.destroy();
+
+            // Summary scatter: timing offset (ms) vs. pitch, one point per note.
+            const offsetMin = offsets.reduce((min, value) => Math.min(min, value), 0);
+            const offsetMax = offsets.reduce((max, value) => Math.max(max, value), 0);
+            const offsetPad = Math.max((offsetMax - offsetMin) * 0.12, 10);
+            const cloudXMin = Math.floor(offsetMin - offsetPad);
+            const cloudXMax = Math.ceil(offsetMax + offsetPad);
+            const midiValues = notes.map(n => n.midi);
+            const midiMin = midiValues.reduce((min, value) => Math.min(min, value), 127);
+            const midiMax = midiValues.reduce((max, value) => Math.max(max, value), 0);
+            const midiPad = Math.max(1, Math.ceil((midiMax - midiMin) * 0.06));
+            const cloudYMin = Math.max(0, Math.floor(midiMin - midiPad));
+            const cloudYMax = Math.min(127, Math.ceil(midiMax + midiPad));
+            const yRange = cloudYMax - cloudYMin;
+            let yTickStep = 1;
+            if (yRange > 14) yTickStep = 2;
+            if (yRange > 28) yTickStep = 4;
+            if (yRange > 56) yTickStep = 12;
+
+            const cloudPointColors = notes.map(n => {
+                if (n.timingDeviation) return 'rgba(239, 68, 68, 0.9)';
+                if (n.direction === 'ascending') return 'rgba(34, 197, 94, 0.8)';
+                if (n.direction === 'descending') return 'rgba(56, 189, 248, 0.8)';
+                return 'rgba(148, 163, 184, 0.8)';
+            });
+            const cloudPointBorders = notes.map(n => {
+                if (n.timingDeviation) return '#ef4444';
+                if (n.direction === 'ascending') return '#22c55e';
+                if (n.direction === 'descending') return '#38bdf8';
+                return '#94a3b8';
+            });
+            const cloudPointRadii = notes.map(n => n.timingDeviation ? 7 : 5);
+
+            const ctxCloud = document.getElementById('pitchCloudChart').getContext('2d');
+            pitchCloudChart = new Chart(ctxCloud, {
+                type: 'scatter',
+                plugins: [timingBandPlugin, selectionMarkerPlugin],
+                data: {
+                    datasets: [{
+                        label: 'Timing by pitch',
+                        data: notes.map(n => ({ x: n.offsetMs, y: n.midi })),
+                        pointBackgroundColor: cloudPointColors,
+                        pointBorderColor: cloudPointBorders,
+                        pointBorderWidth: 1,
+                        pointRadius: cloudPointRadii,
+                        pointHoverRadius: 9,
+                        pointHoverBorderColor: '#f8fafc',
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'nearest', intersect: false },
+                    onClick: (event, elements) => handleChartClick(elements),
+                    onHover: handleChartHover,
+                    scales: {
+                        x: {
+                            min: cloudXMin,
+                            max: cloudXMax,
+                            title: {
+                                display: true,
+                                text: 'Offset from grid (ms) — early ← 0 → late',
+                                color: '#94a3b8'
+                            },
+                            grid: { color: 'rgba(51, 65, 85, 0.7)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: (value) => `${value > 0 ? '+' : ''}${Math.round(value)}`
+                            }
+                        },
+                        y: {
+                            min: cloudYMin,
+                            max: cloudYMax,
+                            title: { display: true, text: 'Pitch', color: '#94a3b8' },
+                            grid: { color: 'rgba(51, 65, 85, 0.7)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                stepSize: yTickStep,
+                                autoSkip: false,
+                                callback: (value) => midiNoteName(value)
+                            },
+                            afterBuildTicks: (axis) => {
+                                axis.ticks = axis.ticks.filter(tick =>
+                                    Number.isInteger(tick.value) && tick.value % yTickStep === 0);
+                            }
+                        }
+                    },
+                    plugins: {
+                        timingBand: { tolerance: settings.timingToleranceMs },
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => {
+                                    const note = items[0] ? notes[items[0].dataIndex] : null;
+                                    return note ? `Note #${note.index} · ${note.name}` : '';
+                                },
+                                label: (context) => {
+                                    const note = notes[context.dataIndex];
+                                    const direction = note.direction
+                                        ? (note.direction.charAt(0).toUpperCase() + note.direction.slice(1))
+                                        : 'Static';
+                                    const offsetSign = note.offsetMs >= 0 ? '+' : '';
+                                    const timingSide = note.offsetMs > 0
+                                        ? 'late'
+                                        : (note.offsetMs < 0 ? 'early' : 'on grid');
+                                    const lines = [
+                                        `${offsetSign}${note.offsetMs.toFixed(1)} ms (${timingSide}) · ${direction}`,
+                                        `Velocity: ${note.velocity}` +
+                                            (note.fingering ? ` · Finger: ${note.fingering}` : '') +
+                                            (note.isCrossing ? ' (Crossing)' : '')
+                                    ];
+                                    if (note.timingDeviation) {
+                                        lines.push(`Outside ±${settings.timingToleranceMs} ms`);
+                                    }
+                                    if (note.velocityDeviation) {
+                                        lines.push(`Velocity outlier (>±${settings.velocityTolerance})`);
+                                    }
+                                    return lines;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
 
             const ctxVel = document.getElementById('velocityChart').getContext('2d');
             velocityChart = new Chart(ctxVel, {
@@ -2575,10 +2836,10 @@
             renderNoteTable();
         }
 
-        function selectNote(noteIndex, source = 'table') {
+        function selectNote(noteIndex) {
             if (!currentNotes.some(note => note.index === noteIndex)) return;
             selectedNoteIndex = noteIndex;
-            syncSelectionUI({ scrollToTable: source === 'chart' });
+            syncSelectionUI();
         }
 
         function clearSelectedNote() {
@@ -2623,7 +2884,7 @@
             `;
         }
 
-        function syncSelectionUI({ scrollToTable = false } = {}) {
+        function syncSelectionUI() {
             const selectedNote = selectedNoteIndex === null
                 ? null
                 : currentNotes.find(note => note.index === selectedNoteIndex) || null;
@@ -2648,11 +2909,6 @@
 
             updateChartSelectionMarkers();
             updateSelectedNotePanel(selectedNote);
-
-            if (selectedNote && scrollToTable) {
-                const panel = document.getElementById('selected-note-panel');
-                if (panel) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
         }
 
         function generateInsights(notes, settings) {

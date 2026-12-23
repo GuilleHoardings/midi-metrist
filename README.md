@@ -38,7 +38,13 @@ You can use the tool directly in your browser without any installation:
 - **Directional Split**: Separate charts for ascending and descending movements to catch directional bias.
 - **Micro-Timing**: Signed average offset with standard deviation and sample count, so consistent bias and variability are not hidden by separate early/late averages.
 
-### 5. Interactive Note Explorer
+### 5. Timing Clouds by Pitch
+- **One Point per Note**: Scatter summary plotting timing offset in milliseconds on the X axis and pitch on the Y axis.
+- **Pitch Clouds**: Shows where (early or late) each pitch is usually played and how wide its timing spread is.
+- **Visual Cues**: Points are colored by direction (ascending, descending, static), timing outliers are highlighted in red, and the current tolerance is shown as a subtle band around 0 ms.
+- **Linked Selection**: Click any point to select and inspect that note across the whole app.
+
+### 6. Interactive Note Explorer
 - **Linked Selection**: Select any note in the table, piano keyboard, pattern timeline, or velocity/offset/interval charts to highlight it everywhere and show its full details.
 - **Filtering**: Filter notes by name, status (timing issue, velocity outlier, crossing, clean), direction, or estimated finger.
 - **Sorting**: Sort the table by note, name, velocity, finger, target/actual time, offset, or status.
